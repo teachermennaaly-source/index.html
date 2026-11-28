@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فلاش كاردز المستوى الأول – Miss Menna</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px;
+      color: #1e293b;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 8px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .header h1 {
+      font-size: 1.22rem;
+      color: #312e81;
+      margin-bottom: 5px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .pill {
+      font-size: 0.8rem;
+      color: #4f46e5;
+      font-weight: 800;
+      background: #fff;
+      padding: 2px 11px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .pill.reviewed {
+      color: #047857;
+      background: #ecfdf5;
+    }
+    .filter-row {
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 6px;
+    }
+    .filter-row select {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 11px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e1b4b;
+      background: #fff;
+      outline: none;
+    }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 8px;
+    }
+    .toolbar input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 11px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      background: #fff;
+      outline: none;
+    }
+    .toolbar input.goto-input {
+      width: 66px;
+      flex: none;
+      text-align: center;
+    }
+    .toolbar button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 11px;
+      background: #4f46e5;
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scene {
+      width: 100%;
+      max-width: 400px;
+      height: 342px;
+      perspective: 1000px;
+      margin: 4px 0 10px;
+      cursor: pointer;
+    }
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      background: #ffffff;
+      box-shadow: 0 12px 26px rgba(49, 46, 129, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border: 2px solid #e0e7ff;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #4f46e5 0%, #3730a3 100%);
+      color: #ffffff;
+      border-color: #4338ca;
+      direction: ltr;
+      font-family: 'Poppins', sans-serif;
+      justify-content: center;
+      gap: 12px;
+    }
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .front-badge {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+    .cat-badge {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .reviewed-tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 700;
+      display: none;
+    }
+    .reviewed-tag.show {
+      display: inline-block;
+    }
+    .back-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #e0e7ff;
+    }
+    .illustration {
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.9rem;
+      line-height: 1.1;
+      user-select: none;
+    }
+    .illustration img {
+      max-height: 74px;
+      max-width: 135px;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .illustration svg {
+      width: 118px;
+      height: 80px;
+    }
+    .arabic-word {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #1e1b4b;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .speak-ar-btn {
+      background: #eef2ff;
+      border: 1.5px solid #c7d2fe;
+      color: #3730a3;
+      padding: 4px 14px;
+      border-radius: 18px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    .encouragement {
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      direction: ltr;
+      color: #4338ca;
+      background: #f5f7ff;
+      border: 1px dashed #c7d2fe;
+      padding: 3px 12px;
+      border-radius: 14px;
+      text-align: center;
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hint {
+      font-size: 0.73rem;
+      color: #64748b;
+    }
+    .english-word {
+      font-size: 1.85rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 10px;
+    }
+    .back-note {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e0e7ff;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      direction: ltr;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+      margin-bottom: 7px;
+    }
+    button.nav-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-prev, .btn-next {
+      background: #4f46e5;
+      color: #fff;
+    }
+    .btn-shuffle {
+      background: #ffffff;
+      color: #4f46e5;
+      border: 2px solid #c7d2fe !important;
+      flex: 0.85;
+    }
+    .sub-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .sub-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sub-btn.active-mark {
+      background: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>فلاش كاردز المستوى الأول – Miss Menna</h1>
+    <div class="stats-row">
+      <div class="pill" id="counter">1 / 103</div>
+      <div class="pill reviewed" id="reviewed-count">مُراجَع: 0 / 103</div>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <select id="category-select" onchange="handleCategoryChange(this.value)">
+      <option value="ALL">كل الأقسام (103 كلمة)</option>
+      <option value="الأسماء">الأسماء – Nouns</option>
+      <option value="أيام الأسبوع">أيام الأسبوع – Days of the Week</option>
+      <option value="الألوان">الألوان – Colors</option>
+      <option value="الصفات">الصفات – Adjectives</option>
+      <option value="حروف الجر والظروف">حروف الجر والظروف – Prepositions & Adverbs</option>
+      <option value="أدوات الاستفهام">أدوات الاستفهام – Question Words</option>
+      <option value="البيت والملابس والفصول">البيت والملابس والفصول والأماكن</option>
+    </select>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="search-input" placeholder="ابحث بالعربي أو الإنجليزي..." oninput="handleSearch(this.value)" />
+    <input type="number" id="goto-input" class="goto-input" min="1" max="103" placeholder="رقم" />
+    <button onclick="goToNumber()">اذهب</button>
+  </div>
+
+  <div class="scene" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="card-face card-front">
+        <div class="top-bar">
+          <div>
+            <span class="badge front-badge">مَصْرِي</span>
+            <span class="badge cat-badge" id="card-cat">الأسماء</span>
+          </div>
+          <span class="reviewed-tag" id="reviewed-tag">مُراجَع ✓</span>
+        </div>
+        <div class="illustration" id="card-visual"></div>
+        <div class="arabic-word" id="card-ar">مِحْفَظَة</div>
+        <button class="speak-ar-btn" onclick="speakArabic(event)">🔊 اسْمَعْ الكَلِمَة</button>
+        <div class="encouragement" id="card-enc">Miss Menna is proud of you!</div>
+        <div class="hint">اضغط على الكارت عشان تلفّه ↻</div>
+      </div>
+
+      <div class="card-face card-back">
+        <span class="badge back-badge">English Meaning</span>
+        <div class="english-word" id="card-en">Wallet</div>
+        <div class="back-note" id="card-back-enc">Miss Menna is proud of you!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="nav-btn btn-prev" onclick="prevCard()">السَّابِقْ</button>
+    <button class="nav-btn btn-shuffle" onclick="shuffleCards()">لَخْبَطَة 🔀</button>
+    <button class="nav-btn btn-next" onclick="nextCard()">التَّالِي</button>
+  </div>
+
+  <div class="sub-controls">
+    <button class="sub-btn" id="mark-btn" onclick="toggleReviewed()">تَعْلِيمْ كَمُراجَع ✓</button>
+    <button class="sub-btn" onclick="resetProgress()">إِعَادَة التَّقَدُّم</button>
+  </div>
+
+  <script>
+    const tableSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="34" width="112" height="12" rx="5" fill="#92400e"/>
+        <rect x="20" y="37" width="100" height="4" rx="2" fill="#b45309"/>
+        <rect x="26" y="46" width="9" height="48" rx="3" fill="#78350f"/>
+        <rect x="105" y="46" width="9" height="48" rx="3" fill="#78350f"/>
+        <rect x="35" y="54" width="70" height="6" rx="2" fill="#92400e"/>
+      </svg>
+    `;
+
+    const pillowSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 34 Q70 22 116 34 Q126 55 116 76 Q70 88 24 76 Q14 55 24 34 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+        <path d="M31 39 Q70 30 109 39" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M31 71 Q70 80 109 71" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+      </svg>
+    `;
+
+    const woodShelfSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="18" width="108" height="11" rx="3" fill="#a16207" stroke="#713f12" stroke-width="2"/>
+        <rect x="22" y="29" width="8" height="64" rx="2" fill="#854d0e"/>
+        <rect x="110" y="29" width="8" height="64" rx="2" fill="#854d0e"/>
+        <rect x="16" y="54" width="108" height="10" rx="3" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+        <rect x="16" y="84" width="108" height="10" rx="3" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+        <rect x="36" y="34" width="11" height="20" rx="2" fill="#2563eb"/>
+        <rect x="49" y="37" width="10" height="17" rx="2" fill="#dc2626"/>
+        <rect x="61" y="33" width="12" height="21" rx="2" fill="#16a34a"/>
+        <rect x="76" y="68" width="12" height="16" rx="2" fill="#f59e0b"/>
+        <rect x="90" y="66" width="11" height="18" rx="2" fill="#7c3aed"/>
+      </svg>
+    `;
+
+    const clothesPileSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="24" y="68" width="92" height="18" rx="6" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+        <rect x="30" y="52" width="80" height="17" rx="6" fill="#ef4444" stroke="#dc2626" stroke-width="2"/>
+        <rect x="36" y="37" width="68" height="16" rx="6" fill="#10b981" stroke="#059669" stroke-width="2"/>
+        <rect x="44" y="24" width="52" height="14" rx="5" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+      </svg>
+    `;
+
+    const skirtSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="46" y="20" width="48" height="11" rx="4" fill="#be185d"/>
+        <path d="M46 31 L94 31 L112 88 L28 88 Z" fill="#ec4899" stroke="#be185d" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="70" y1="31" x2="70" y2="88" stroke="#f9a8d4" stroke-width="2" stroke-dasharray="4 3"/>
+      </svg>
+    `;
+
+    const carpetSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="26" width="108" height="58" rx="6" fill="#991b1b" stroke="#7f1d1d" stroke-width="2.5"/>
+        <rect x="24" y="34" width="92" height="42" rx="4" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <polygon points="70,41 82,55 70,69 58,55" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.5"/>
+        <line x1="12" y1="32" x2="16" y2="32" stroke="#d97706" stroke-width="2"/>
+        <line x1="12" y1="78" x2="16" y2="78" stroke="#d97706" stroke-width="2"/>
+        <line x1="124" y1="32" x2="128" y2="32" stroke="#d97706" stroke-width="2"/>
+        <line x1="124" y1="78" x2="128" y2="78" stroke="#d97706" stroke-width="2"/>
+      </svg>
+    `;
+
+    const datesSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="42" cy="64" rx="18" ry="10" transform="rotate(-20 42 64)" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+        <ellipse cx="70" cy="54" rx="19" ry="10.5" transform="rotate(8 70 54)" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+        <ellipse cx="98" cy="65" rx="18" ry="10" transform="rotate(22 98 65)" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+        <ellipse cx="64" cy="75" rx="18" ry="10" transform="rotate(-6 64 75)" fill="#451a03"/>
+      </svg>
+    `;
+
+    const blackboardSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="20" width="108" height="66" rx="5" fill="#1e293b" stroke="#92400e" stroke-width="5"/>
+        <rect x="24" y="86" width="92" height="6" rx="2" fill="#b45309"/>
+        <line x1="34" y1="42" x2="76" y2="42" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="34" y1="56" x2="98" y2="56" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+        <line x1="88" y1="76" x2="106" y2="76" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const acSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="26" width="108" height="44" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/>
+        <line x1="24" y1="58" x2="116" y2="58" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="108" cy="38" r="3" fill="#22c55e"/>
+        <path d="M40 78 Q44 85 40 92" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M70 78 Q74 85 70 92" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M100 78 Q104 85 100 92" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const fridgeSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="38" y="14" width="64" height="82" rx="7" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="38" y1="42" x2="102" y2="42" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="88" y1="25" x2="88" y2="35" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+        <line x1="88" y1="50" x2="88" y2="66" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const washerSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="34" y="14" width="72" height="82" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="34" y1="32" x2="106" y2="32" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="50" cy="23" r="3" fill="#3b82f6"/>
+        <circle cx="62" cy="23" r="3" fill="#64748b"/>
+        <rect x="76" y="20" width="18" height="6" rx="2" fill="#cbd5e1"/>
+        <circle cx="70" cy="64" r="21" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+        <circle cx="70" cy="64" r="14" fill="#93c5fd" stroke="#3b82f6" stroke-width="2"/>
+      </svg>
+    `;
+
+    // سلم بدرجات واضحة مش فاضي
+    const ladderSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <line x1="42" y1="16" x2="34" y2="96" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+        <line x1="98" y1="16" x2="106" y2="96" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+        <line x1="40" y1="30" x2="100" y2="30" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+        <line x1="38" y1="48" x2="102" y2="48" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+        <line x1="36" y1="66" x2="104" y2="66" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+        <line x1="35" y1="84" x2="105" y2="84" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // زيتون واضح بألوانه وورقتين خضر
+    const olivesSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M70 30 Q50 18 36 28 Q52 36 70 30 Z" fill="#16a34a"/>
+        <path d="M70 30 Q90 18 104 28 Q88 36 70 30 Z" fill="#22c55e"/>
+        <ellipse cx="48" cy="64" rx="16" ry="21" transform="rotate(-18 48 64)" fill="#4d7c0f" stroke="#365314" stroke-width="2"/>
+        <ellipse cx="88" cy="66" rx="16" ry="21" transform="rotate(20 88 66)" fill="#3f6212" stroke="#1a2e05" stroke-width="2"/>
+        <ellipse cx="68" cy="76" rx="14" ry="18" transform="rotate(4 68 76)" fill="#65a30d" stroke="#3f6212" stroke-width="2"/>
+      </svg>
+    `;
+
+    // شباك بضلف وزجاج واضح
+    const windowSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="26" y="18" width="88" height="72" rx="6" fill="#bae6fd" stroke="#78350f" stroke-width="5"/>
+        <line x1="70" y1="18" x2="70" y2="90" stroke="#78350f" stroke-width="4"/>
+        <line x1="26" y1="54" x2="114" y2="54" stroke="#78350f" stroke-width="4"/>
+        <rect x="20" y="90" width="100" height="7" rx="3" fill="#92400e"/>
+      </svg>
+    `;
+
+    // وسخ / بقع متسخة واضحة
+    const dirtySvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="54" r="18" fill="#78350f" opacity="0.88"/>
+        <circle cx="84" cy="46" r="14" fill="#57534e" opacity="0.85"/>
+        <circle cx="72" cy="72" r="16" fill="#451a03" opacity="0.82"/>
+        <circle cx="96" cy="70" r="9" fill="#78350f" opacity="0.8"/>
+      </svg>
+    `;
+
+    // ريشة خفيفة لكلمة خفيف
+    const featherSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 88 Q68 58 108 20 Q92 56 64 74 Q48 84 32 88 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M26 94 L88 38" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="54" y1="68" x2="54" y2="54" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="68" y1="56" x2="68" y2="42" stroke="#38bdf8" stroke-width="1.8"/>
+      </svg>
+    `;
+
+    // مكتب دراسي خشبي بنذاكر عليه
+    const deskSvg = `
+      <svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="42" width="112" height="11" rx="4" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+        <rect x="20" y="53" width="9" height="41" rx="2" fill="#92400e"/>
+        <rect x="111" y="53" width="9" height="41" rx="2" fill="#92400e"/>
+        <rect x="78" y="53" width="32" height="38" rx="3" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+        <line x1="84" y1="65" x2="104" y2="65" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="84" y1="78" x2="104" y2="78" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="34" y="31" width="18" height="11" rx="2" fill="#2563eb"/>
+        <line x1="62" y1="42" x2="66" y2="27" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const egyptFlagImg = `<img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Egypt.svg" alt="علم مصر" />`;
+
+    function colorSwatch(hex, border = "#cbd5e1") {
+      return `<span style="display:inline-block;width:64px;height:64px;border-radius:18px;background:${hex};border:3px solid ${border};box-shadow:0 4px 10px rgba(0,0,0,0.12);"></span>`;
+    }
+
+    const encouragingPhrases = [
+      "Miss Menna is proud of you!",
+      "Keep reviewing with Miss Menna!",
+      "Great job! You've got this!",
+      "Awesome progress with Miss Menna!",
+      "Every word brings you closer!",
+      "Way to go! Keep practicing!"
+    ];
+
+    const initialCards = [
+      // الأسماء – Nouns (36)
+      { id: 1, cat: "الأسماء", ar: "مِحْفَظَة", en: "Wallet", visual: "👛" },
+      { id: 2, cat: "الأسماء", ar: "كِتَاب", en: "Book", visual: "📖" },
+      { id: 3, cat: "الأسماء", ar: "تَرَابِيزَة", en: "Table", visual: tableSvg },
+      { id: 4, cat: "الأسماء", ar: "قَلَم", en: "Pen", visual: "🖊️" },
+      { id: 5, cat: "الأسماء", ar: "طَالِب", en: "Male student", visual: "🧑‍🎓" },
+      { id: 6, cat: "الأسماء", ar: "طَالْبَة", en: "Female student", visual: "👩‍🎓" },
+      { id: 7, cat: "الأسماء", ar: "دُكْتُور", en: "Doctor", visual: "🩺" },
+      { id: 8, cat: "الأسماء", ar: "مُمَرِّضَة", en: "Nurse", visual: "👩‍⚕️" },
+      { id: 9, cat: "الأسماء", ar: "ظَابِط", en: "Police officer", visual: "👮" },
+      { id: 10, cat: "الأسماء", ar: "مُدَرِّس", en: "Male teacher", visual: "👨‍🏫" },
+      { id: 11, cat: "الأسماء", ar: "مُدَرِّسَة", en: "Female teacher", visual: "👩‍🏫" },
+      { id: 12, cat: "الأسماء", ar: "كُمْبِيُوتَر", en: "Computer", visual: "💻" },
+      { id: 13, cat: "الأسماء", ar: "نَضَّارَة", en: "Glasses", visual: "👓" },
+      { id: 14, cat: "الأسماء", ar: "تِلِيفُون", en: "Phone", visual: "📱" },
+      { id: 15, cat: "الأسماء", ar: "صُورَة", en: "Picture", visual: "🖼️" },
+      { id: 16, cat: "الأسماء", ar: "عَلَم", en: "Flag", visual: egyptFlagImg },
+      { id: 17, cat: "الأسماء", ar: "سَاعَة", en: "Clock / Watch", visual: "⌚" },
+      { id: 18, cat: "الأسماء", ar: "مَخَدَّة", en: "Pillow", visual: pillowSvg },
+      { id: 19, cat: "الأسماء", ar: "شَارِع", en: "Street", visual: "🛣️" },
+      { id: 20, cat: "الأسماء", ar: "بَاب", en: "Door", visual: "🚪" },
+      { id: 21, cat: "الأسماء", ar: "غَسَّالَة", en: "Washing machine", visual: washerSvg },
+      { id: 22, cat: "الأسماء", ar: "تَلَّاجَة", en: "Refrigerator", visual: fridgeSvg },
+      { id: 23, cat: "الأسماء", ar: "خَرِيطَة", en: "Map", visual: "🗺️" },
+      { id: 24, cat: "الأسماء", ar: "شُبَّاك", en: "Window", visual: windowSvg },
+      { id: 25, cat: "الأسماء", ar: "شَمْس", en: "Sun", visual: "☀️" },
+      { id: 26, cat: "الأسماء", ar: "تَكْيِيف", en: "Air conditioner", visual: acSvg },
+      { id: 27, cat: "الأسماء", ar: "عِمَارَة", en: "Building", visual: "🏢" },
+      { id: 28, cat: "الأسماء", ar: "سَبُّورَة", en: "Board", visual: blackboardSvg },
+      { id: 29, cat: "الأسماء", ar: "زَيْتُون", en: "Olives", visual: olivesSvg },
+      { id: 30, cat: "الأسماء", ar: "تَمْر", en: "Dates", visual: datesSvg },
+      { id: 31, cat: "الأسماء", ar: "قِطَّة", en: "Cat", visual: "🐈" },
+      { id: 32, cat: "الأسماء", ar: "كَلْب", en: "Dog", visual: "🐕" },
+      { id: 33, cat: "الأسماء", ar: "عَرَبِيَّة", en: "Car", visual: "🚗" },
+      { id: 34, cat: "الأسماء", ar: "سِلِّم", en: "Stairs", visual: ladderSvg },
+      { id: 35, cat: "الأسماء", ar: "بَيْت", en: "House", visual: "🏠" },
+      { id: 36, cat: "الأسماء", ar: "كُوبَّايَة", en: "Cup", visual: "🥛" },
+
+      // أيام الأسبوع – Days of the Week (7)
+      { id: 37, cat: "أيام الأسبوع", ar: "السَّبْت", en: "Saturday", visual: "📅" },
+      { id: 38, cat: "أيام الأسبوع", ar: "الحَدّ", en: "Sunday", visual: "📅" },
+      { id: 39, cat: "أيام الأسبوع", ar: "الإِتْنَيْن", en: "Monday", visual: "📅" },
+      { id: 40, cat: "أيام الأسبوع", ar: "التُّلَات", en: "Tuesday", visual: "📅" },
+      { id: 41, cat: "أيام الأسبوع", ar: "الأَرْبِع", en: "Wednesday", visual: "📅" },
+      { id: 42, cat: "أيام الأسبوع", ar: "الخَمِيس", en: "Thursday", visual: "📅" },
+      { id: 43, cat: "أيام الأسبوع", ar: "الجُمْعَة", en: "Friday", visual: "🕌" },
+
+      // الألوان – Colors (17)
+      { id: 44, cat: "الألوان", ar: "أَخْضَر", en: "Green (masculine)", visual: colorSwatch("#16a34a", "#15803d") },
+      { id: 45, cat: "الألوان", ar: "خَضْرَا", en: "Green (feminine)", visual: colorSwatch("#22c55e", "#16a34a") },
+      { id: 46, cat: "الألوان", ar: "أَحْمَر", en: "Red (masculine)", visual: colorSwatch("#dc2626", "#b91c1c") },
+      { id: 47, cat: "الألوان", ar: "حَمْرَا", en: "Red (feminine)", visual: colorSwatch("#ef4444", "#dc2626") },
+      { id: 48, cat: "الألوان", ar: "أَزْرَق", en: "Blue (masculine)", visual: colorSwatch("#2563eb", "#1d4ed8") },
+      { id: 49, cat: "الألوان", ar: "زَرْقَا", en: "Blue (feminine)", visual: colorSwatch("#3b82f6", "#2563eb") },
+      { id: 50, cat: "الألوان", ar: "أَصْفَر", en: "Yellow (masculine)", visual: colorSwatch("#eab308", "#ca8a04") },
+      { id: 51, cat: "الألوان", ar: "صَفْرَا", en: "Yellow (feminine)", visual: colorSwatch("#facc15", "#eab308") },
+      { id: 52, cat: "الألوان", ar: "أَبْيَض", en: "White (masculine)", visual: colorSwatch("#ffffff", "#94a3b8") },
+      { id: 53, cat: "الألوان", ar: "بَيْضَا", en: "White (feminine)", visual: colorSwatch("#f8fafc", "#94a3b8") },
+      { id: 54, cat: "الألوان", ar: "أَسْوَد", en: "Black (masculine)", visual: colorSwatch("#111827", "#000000") },
+      { id: 55, cat: "الألوان", ar: "سَوْدَا", en: "Black (feminine)", visual: colorSwatch("#1f2937", "#111827") },
+      { id: 56, cat: "الألوان", ar: "بُنِّي", en: "Brown", visual: colorSwatch("#78350f", "#451a03") },
+      { id: 57, cat: "الألوان", ar: "بُرْتُقَانِي", en: "Orange", visual: colorSwatch("#f97316", "#ea580c") },
+      { id: 58, cat: "الألوان", ar: "رِمَادِي", en: "Gray", visual: colorSwatch("#6b7280", "#4b5563") },
+      { id: 59, cat: "الألوان", ar: "فِضِّي", en: "Silver", visual: colorSwatch("#cbd5e1", "#94a3b8") },
+      { id: 60, cat: "الألوان", ar: "دَهَبِي", en: "Golden", visual: colorSwatch("#fbbf24", "#d97706") },
+
+      // الصفات – Adjectives (16)
+      { id: 61, cat: "الصفات", ar: "كَبِير", en: "Big", visual: "🐘" },
+      { id: 62, cat: "الصفات", ar: "صُغَيَّر", en: "Small", visual: "🐜" },
+      { id: 63, cat: "الصفات", ar: "طَوِيل", en: "Tall / Long", visual: "🦒" },
+      { id: 64, cat: "الصفات", ar: "قُصَيَّر", en: "Short", visual: "📏" },
+      { id: 65, cat: "الصفات", ar: "نَضِيف", en: "Clean", visual: "✨" },
+      { id: 66, cat: "الصفات", ar: "وِسِخ", en: "Dirty", visual: dirtySvg },
+      { id: 67, cat: "الصفات", ar: "تَقِيل", en: "Heavy", visual: "🏋️" },
+      { id: 68, cat: "الصفات", ar: "خَفِيف", en: "Light", visual: featherSvg },
+      { id: 69, cat: "الصفات", ar: "جِدِيد", en: "New", visual: "🆕" },
+      { id: 70, cat: "الصفات", ar: "قَدِيم", en: "Old", visual: "🏺" },
+      { id: 71, cat: "الصفات", ar: "مَفْتُوح", en: "Open", visual: "📂" },
+      { id: 72, cat: "الصفات", ar: "مَقْفُول", en: "Closed", visual: "🔒" },
+      { id: 73, cat: "الصفات", ar: "نَشِيط", en: "Active", visual: "⚡" },
+      { id: 74, cat: "الصفات", ar: "كَسْلَان", en: "Lazy", visual: "😴" },
+      { id: 75, cat: "الصفات", ar: "سَهْل", en: "Easy", visual: "😊" },
+      { id: 76, cat: "الصفات", ar: "صَعْب", en: "Difficult", visual: "🧩" },
+
+      // حروف الجر والظروف – Prepositions & Adverbs (10)
+      { id: 77, cat: "حروف الجر والظروف", ar: "فِي", en: "In", visual: "📦" },
+      { id: 78, cat: "حروف الجر والظروف", ar: "عَلَى", en: "On", visual: "⬆️" },
+      { id: 79, cat: "حروف الجر والظروف", ar: "فَوْق", en: "Above", visual: "☁️" },
+      { id: 80, cat: "حروف الجر والظروف", ar: "تَحْت", en: "Under", visual: "⬇️" },
+      { id: 81, cat: "حروف الجر والظروف", ar: "قُدَّام", en: "In front of", visual: "➡️" },
+      { id: 82, cat: "حروف الجر والظروف", ar: "وَرَا", en: "Behind", visual: "⬅️" },
+      { id: 83, cat: "حروف الجر والظروف", ar: "بَيْن", en: "Between", visual: "↔️" },
+      { id: 84, cat: "حروف الجر والظروف", ar: "جَنْب", en: "Next to", visual: "🤝" },
+      { id: 85, cat: "حروف الجر والظروف", ar: "هِنَا", en: "Here", visual: "📍" },
+      { id: 86, cat: "حروف الجر والظروف", ar: "هِنَاك", en: "There", visual: "🔭" },
+
+      // أدوات الاستفهام – Question Words (3)
+      { id: 87, cat: "أدوات الاستفهام", ar: "إِيه", en: "What", visual: "❓" },
+      { id: 88, cat: "أدوات الاستفهام", ar: "مِين", en: "Who", visual: "👤" },
+      { id: 89, cat: "أدوات الاستفهام", ar: "فِين", en: "Where", visual: "🧭" },
+
+      // البيت والملابس والفصول والأماكن (14)
+      { id: 90, cat: "البيت والملابس والفصول", ar: "سَرِير", en: "Bed", visual: "🛏️" },
+      { id: 91, cat: "البيت والملابس والفصول", ar: "دُولَاب", en: "Wardrobe", visual: "🗄️" },
+      { id: 92, cat: "البيت والملابس والفصول", ar: "سَجَّادَة", en: "Carpet", visual: carpetSvg },
+      { id: 93, cat: "البيت والملابس والفصول", ar: "جَيْبَة", en: "Skirt", visual: skirtSvg },
+      { id: 94, cat: "البيت والملابس والفصول", ar: "فُسْتَان", en: "Dress", visual: "👗" },
+      { id: 95, cat: "البيت والملابس والفصول", ar: "هُدُوم", en: "Clothes", visual: clothesPileSvg },
+      { id: 96, cat: "البيت والملابس والفصول", ar: "تِيشِرْت", en: "T-shirt", visual: "👕" },
+      { id: 97, cat: "البيت والملابس والفصول", ar: "الصَّيْف", en: "Summer", visual: "🌞" },
+      { id: 98, cat: "البيت والملابس والفصول", ar: "الرَّبِيع", en: "Spring", visual: "🌸" },
+      { id: 99, cat: "البيت والملابس والفصول", ar: "الخَرِيف", en: "Autumn / Fall", visual: "🍂" },
+      { id: 100, cat: "البيت والملابس والفصول", ar: "الشِّتَا", en: "Winter", visual: "🌧️" },
+      { id: 101, cat: "البيت والملابس والفصول", ar: "مَكْتَب", en: "Desk / Office", visual: deskSvg },
+      { id: 102, cat: "البيت والملابس والفصول", ar: "رَفّ", en: "Shelf", visual: woodShelfSvg },
+      { id: 103, cat: "البيت والملابس والفصول", ar: "سِلِّم", en: "Ladder / Stairs", visual: ladderSvg }
+    ];
+
+    function getEncouragementForItem(item) {
+      if (!item) return "";
+      if (item.id % 3 === 0) {
+        return encouragingPhrases[item.id % encouragingPhrases.length];
+      }
+      return "";
+    }
+
+    const STORAGE_KEY = "eg_flashcards_level1_state_en_v3";
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { index: 0, reviewedIds: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          index: typeof parsed.index === "number" ? parsed.index : 0,
+          reviewedIds: Array.isArray(parsed.reviewedIds) ? parsed.reviewedIds : []
+        };
+      } catch (e) {
+        return { index: 0, reviewedIds: [] };
+      }
+    }
+
+    const saved = loadSavedState();
+    let activeList = [...initialCards];
+    let reviewedSet = new Set(saved.reviewedIds);
+    let currentIndex = Math.min(Math.max(saved.index, 0), initialCards.length - 1);
+
+    const cardEl = document.getElementById("card");
+    const counterEl = document.getElementById("counter");
+    const reviewedCountEl = document.getElementById("reviewed-count");
+    const reviewedTagEl = document.getElementById("reviewed-tag");
+    const markBtnEl = document.getElementById("mark-btn");
+    const visualEl = document.getElementById("card-visual");
+    const catEl = document.getElementById("card-cat");
+    const arEl = document.getElementById("card-ar");
+    const encEl = document.getElementById("card-enc");
+    const backEncEl = document.getElementById("card-back-enc");
+    const enEl = document.getElementById("card-en");
+
+    function saveState() {
+      try {
+        const currentItem = activeList[currentIndex];
+        const mainIndex = currentItem
+          ? initialCards.findIndex(c => c.id === currentItem.id)
+          : 0;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          index: mainIndex >= 0 ? mainIndex : 0,
+          reviewedIds: Array.from(reviewedSet)
+        }));
+      } catch (e) {}
+    }
+
+    function updateReviewedUI(item) {
+      reviewedCountEl.textContent = `مُراجَع: ${reviewedSet.size} / ${initialCards.length}`;
+      if (!item) return;
+      const isRev = reviewedSet.has(item.id);
+      reviewedTagEl.classList.toggle("show", isRev);
+      markBtnEl.classList.toggle("active-mark", isRev);
+      markBtnEl.textContent = isRev ? "مُراجَع ✓ (إلغاء)" : "تَعْلِيمْ كَمُراجَع ✓";
+    }
+
+    function renderCard() {
+      cardEl.classList.remove("is-flipped");
+      if (!activeList.length) {
+        counterEl.textContent = `0 / 0`;
+        visualEl.innerHTML = "🔍";
+        catEl.textContent = "—";
+        arEl.textContent = "مَفِيشْ نَتِيجَة";
+        encEl.style.visibility = "hidden";
+        backEncEl.style.display = "none";
+        enEl.textContent = "No matching card";
+        updateReviewedUI(null);
+        return;
+      }
+
+      if (currentIndex >= activeList.length) currentIndex = 0;
+
+      setTimeout(() => {
+        const item = activeList[currentIndex];
+        const phrase = getEncouragementForItem(item);
+        counterEl.textContent = `${currentIndex + 1} / ${activeList.length}`;
+        visualEl.innerHTML = item.visual;
+        catEl.textContent = item.cat;
+        arEl.textContent = item.ar;
+        enEl.textContent = item.en;
+
+        if (phrase) {
+          encEl.textContent = phrase;
+          encEl.style.visibility = "visible";
+          backEncEl.textContent = phrase;
+          backEncEl.style.display = "inline-block";
+        } else {
+          encEl.textContent = "";
+          encEl.style.visibility = "hidden";
+          backEncEl.textContent = "";
+          backEncEl.style.display = "none";
+        }
+
+        updateReviewedUI(item);
+        saveState();
+      }, 130);
+    }
+
+    function flipCard() {
+      if (!activeList.length) return;
+      cardEl.classList.toggle("is-flipped");
+    }
+
+    function nextCard() {
+      if (!activeList.length) return;
+      currentIndex = (currentIndex + 1) % activeList.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (!activeList.length) return;
+      currentIndex = (currentIndex - 1 + activeList.length) % activeList.length;
+      renderCard();
+    }
+
+    function shuffleCards() {
+      if (!activeList.length) return;
+      for (let i = activeList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+      }
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function toggleReviewed() {
+      if (!activeList.length) return;
+      const item = activeList[currentIndex];
+      if (reviewedSet.has(item.id)) {
+        reviewedSet.delete(item.id);
+      } else {
+        reviewedSet.add(item.id);
+      }
+      updateReviewedUI(item);
+      saveState();
+    }
+
+    function resetProgress() {
+      reviewedSet.clear();
+      currentIndex = 0;
+      document.getElementById("category-select").value = "ALL";
+      document.getElementById("search-input").value = "";
+      activeList = [...initialCards];
+      localStorage.removeItem(STORAGE_KEY);
+      renderCard();
+    }
+
+    function applyFilters() {
+      const cat = document.getElementById("category-select").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+
+      activeList = initialCards.filter(c => {
+        const matchesCat = cat === "ALL" || c.cat === cat;
+        const matchesQuery = !q || c.ar.toLowerCase().includes(q) || c.en.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+      currentIndex = 0;
+      renderCard();
+    }
+
+    function handleCategoryChange() {
+      applyFilters();
+    }
+
+    function handleSearch() {
+      applyFilters();
+    }
+
+    function goToNumber() {
+      const num = parseInt(document.getElementById("goto-input").value, 10);
+      if (isNaN(num) || num < 1 || num > initialCards.length) return;
+      document.getElementById("category-select").value = "ALL";
+      document.getElementById("search-input").value = "";
+      activeList = [...initialCards];
+      currentIndex = num - 1;
+      renderCard();
+    }
+
+    function speakArabic(e) {
+      e.stopPropagation();
+      if (!activeList.length || !("speechSynthesis" in window)) return;
+      const text = activeList[currentIndex].ar;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
+      const arabicVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase() === "ar-eg") ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
+      if (arabicVoice) {
+        utterance.voice = arabicVoice;
+        utterance.lang = arabicVoice.lang;
+      } else {
+        utterance.lang = "ar-EG";
+      }
+      utterance.rate = 0.95;
+      speechSynthesis.speak(utterance);
+    }
+
+    if (typeof speechSynthesis !== "undefined" && speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+    }
+
+    renderCard();
+  </script>
+</body>
+</html>
